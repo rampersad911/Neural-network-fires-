@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UK Property Deal Rater</title>
+  <meta name="description" content="Rate UK property investment deals for flips, BRR, single lets, rent to SA and rent to rent." />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0d1321;
+      --panel: #141c2f;
+      --panel-2: #1d2942;
+      --text: #edf2f7;
+      --muted: #a7b3c7;
+      --brand: #63e6be;
+      --brand-2: #74c0fc;
+      --danger: #ff8787;
+      --warn: #ffd43b;
+      --ok: #69db7c;
+      --shadow: 0 24px 70px rgba(0, 0, 0, .35);
+      --radius: 24px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top left, rgba(99, 230, 190, .18), transparent 30%),
+                  radial-gradient(circle at 80% 10%, rgba(116, 192, 252, .16), transparent 28%),
+                  var(--bg);
+      color: var(--text);
+    }
+
+    header, main, footer { width: min(1180px, calc(100% - 32px)); margin: 0 auto; }
+    header { padding: 48px 0 24px; }
+    .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 28px; align-items: center; }
+    .eyebrow { color: var(--brand); font-weight: 800; letter-spacing: .14em; text-transform: uppercase; font-size: .78rem; }
+    h1 { font-size: clamp(2.2rem, 5vw, 4.8rem); line-height: .95; margin: 12px 0 18px; }
+    .lead { color: var(--muted); font-size: 1.15rem; line-height: 1.7; max-width: 720px; }
+    .hero-card, .calculator, .results, .info-card {
+      background: linear-gradient(145deg, rgba(29, 41, 66, .92), rgba(20, 28, 47, .92));
+      border: 1px solid rgba(255,255,255,.09);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .hero-card { padding: 28px; }
+    .hero-card strong { display: block; font-size: 3.5rem; color: var(--brand); line-height: 1; }
+    .hero-card span { color: var(--muted); }
+
+    main { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(340px, .8fr); gap: 24px; padding: 16px 0 48px; }
+    .calculator, .results, .info-card { padding: 24px; }
+    .section-title { display:flex; justify-content:space-between; gap:16px; align-items:center; margin-bottom: 18px; }
+    h2 { margin: 0; font-size: 1.35rem; }
+    .badge { padding: 8px 12px; border-radius: 999px; background: rgba(99,230,190,.13); color: var(--brand); font-weight: 700; font-size: .82rem; }
+    form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    label { display: grid; gap: 8px; color: var(--muted); font-weight: 700; font-size: .9rem; }
+    input, select {
+      width: 100%; border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 13px 14px;
+      background: rgba(13, 19, 33, .72); color: var(--text); font: inherit; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--brand); box-shadow: 0 0 0 4px rgba(99,230,190,.12); }
+    .full { grid-column: 1 / -1; }
+    .actions { display:flex; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
+    button { border: 0; border-radius: 14px; padding: 13px 18px; font-weight: 900; cursor: pointer; color: #07111f; background: linear-gradient(135deg, var(--brand), var(--brand-2)); }
+    button.secondary { color: var(--text); background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.12); }
+
+    .score-wrap { text-align:center; padding: 16px 0 6px; }
+    .score { width: 172px; height: 172px; border-radius: 50%; display:grid; place-items:center; margin: 0 auto 18px; background: conic-gradient(var(--brand) 0deg, var(--panel-2) 0deg); border: 10px solid rgba(255,255,255,.06); }
+    .score b { font-size: 3rem; }
+    .verdict { font-size: 1.45rem; font-weight: 900; margin: 0; }
+    .sub-verdict { color: var(--muted); line-height:1.6; }
+    .metrics { display:grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 20px 0; }
+    .metric { background: rgba(13,19,33,.62); padding: 14px; border-radius: 16px; border:1px solid rgba(255,255,255,.07); }
+    .metric span { color: var(--muted); font-size:.8rem; display:block; }
+    .metric strong { font-size:1.25rem; }
+    .checks { display:grid; gap: 10px; padding: 0; margin: 0; list-style: none; }
+    .checks li { padding: 12px; border-radius: 14px; background: rgba(255,255,255,.06); color: var(--muted); }
+    .checks b { color: var(--text); }
+    .cards { grid-column: 1 / -1; display:grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .info-card h3 { margin-top: 0; }
+    .info-card p { color: var(--muted); line-height: 1.6; }
+    footer { color: var(--muted); padding: 0 0 36px; font-size: .9rem; }
+    @media (max-width: 920px) { .hero, main, form, .cards { grid-template-columns: 1fr; } .results { order: -1; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hero">
+      <div>
+        <p class="eyebrow">UK property investor toolkit</p>
+        <h1>Rate deals for flips, BRR, single lets & serviced accommodation.</h1>
+        <p class="lead">Enter headline figures once and get a clear deal score, strategy-specific checks, profit, yield, ROI and risk prompts before you spend time on deeper due diligence.</p>
+      </div>
+      <aside class="hero-card" aria-label="App highlight">
+        <strong id="heroScore">82</strong>
+        <span>Example investor score based on margin, cashflow, leverage and strategy fit.</span>
+      </aside>
+    </div>
+  </header>
+
+  <main>
+    <section class="calculator" aria-labelledby="calculator-title">
+      <div class="section-title">
+        <h2 id="calculator-title">Deal inputs</h2>
+        <span class="badge">Instant rating</span>
+      </div>
+      <form id="dealForm">
+        <label>Strategy
+          <select id="strategy">
+            <option value="flip">Flip</option>
+            <option value="brr">BRR / Refinance</option>
+            <option value="single">Single Let</option>
+            <option value="sa">Rent to SA</option>
+            <option value="r2r">Rent to Rent</option>
+          </select>
+        </label>
+        <label>Purchase price / annual rent commitment (£)<input id="purchase" type="number" value="180000" min="0" step="1000"></label>
+        <label>Estimated GDV / market value (£)<input id="gdv" type="number" value="245000" min="0" step="1000"></label>
+        <label>Refurb / setup cost (£)<input id="refurb" type="number" value="28000" min="0" step="500"></label>
+        <label>Buying & selling costs (£)<input id="costs" type="number" value="9500" min="0" step="500"></label>
+        <label>Deposit / cash left in (£)<input id="cash" type="number" value="52000" min="0" step="500"></label>
+        <label>Monthly rent / SA revenue (£)<input id="rent" type="number" value="1650" min="0" step="50"></label>
+        <label>Monthly mortgage / rent payable (£)<input id="debt" type="number" value="780" min="0" step="25"></label>
+        <label>Monthly operating costs (£)<input id="opex" type="number" value="330" min="0" step="25"></label>
+        <label>Target months to exit/refi<input id="months" type="number" value="8" min="1" max="60" step="1"></label>
+        <label class="full">Risk level
+          <select id="risk"><option value="low">Low - simple cosmetic works</option><option value="medium" selected>Medium - planning, void or refurb risk</option><option value="high">High - structural, lease, title or demand risk</option></select>
+        </label>
+        <div class="actions full">
+          <button type="submit">Rate this deal</button>
+          <button class="secondary" type="button" id="demoBtn">Load SA example</button>
+        </div>
+      </form>
+    </section>
+
+    <aside class="results" aria-live="polite">
+      <div class="score-wrap">
+        <div class="score" id="scoreRing"><b id="scoreText">82</b></div>
+        <p class="verdict" id="verdict">Strong deal</p>
+        <p class="sub-verdict" id="summary">Healthy margin and cashflow. Confirm comparables, finance terms and exit demand.</p>
+      </div>
+      <div class="metrics">
+        <div class="metric"><span>Projected profit</span><strong id="profit">£27,500</strong></div>
+        <div class="metric"><span>Gross yield</span><strong id="yield">11.0%</strong></div>
+        <div class="metric"><span>Monthly cashflow</span><strong id="cashflow">£540</strong></div>
+        <div class="metric"><span>Cash ROI</span><strong id="roi">12.5%</strong></div>
+      </div>
+      <ul class="checks" id="checks"></ul>
+    </aside>
+
+    <section class="cards" aria-label="Strategy guidance">
+      <article class="info-card"><h3>Flips</h3><p>Scores margin after purchase, refurb, finance and sale costs. Best for fast exits with strong GDV evidence.</p></article>
+      <article class="info-card"><h3>BRR</h3><p>Checks equity uplift, refinance cash left in and post-refi rental cover so you avoid recycling too little capital.</p></article>
+      <article class="info-card"><h3>Single Let</h3><p>Prioritises stable yield, positive cashflow, sensible leverage and resilience to voids, repairs and rate changes.</p></article>
+      <article class="info-card"><h3>Rent to SA</h3><p>Rates spread between fixed rent and expected serviced accommodation revenue after utilities, cleaning and platform costs.</p></article>
+    </section>
+  </main>
+
+  <footer>
+    <p>Educational calculator only. Validate numbers with local agents, surveyors, lenders, accountants and legal advisers before committing funds.</p>
+  </footer>
+
+  <script>
+    const currency = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 });
+    const percent = value => `${Number.isFinite(value) ? value.toFixed(1) : '0.0'}%`;
+    const el = id => document.getElementById(id);
+    const strategyNotes = {
+      flip: ['Aim for at least 15-20% margin on GDV.', 'Stress test sale price and holding period.', 'Check buyer demand before exchange.'],
+      brr: ['Confirm lender valuation appetite before works.', 'Target strong equity uplift and low cash left in.', 'Ensure rent covers post-refi debt comfortably.'],
+      single: ['Cashflow must survive voids and repairs.', 'Compare yield against nearby achieved rents.', 'Check EPC, licensing and management costs.'],
+      sa: ['Verify nightly demand, seasonality and local restrictions.', 'Allow for cleaning, utilities, linen and platform fees.', 'Protect downside if occupancy drops.'],
+      r2r: ['Get written permission for the intended use.', 'Keep a cash buffer for voids and maintenance.', 'Avoid fixed commitments with weak demand evidence.']
+    };
+
+    function readInputs() {
+      return ['strategy','purchase','gdv','refurb','costs','cash','rent','debt','opex','months','risk'].reduce((data, id) => {
+        data[id] = id === 'strategy' || id === 'risk' ? el(id).value : Number(el(id).value || 0);
+        return data;
+      }, {});
+    }
+
+    function calculate(data) {
+      const allIn = data.purchase + data.refurb + data.costs;
+      const monthlyCashflow = data.rent - data.debt - data.opex;
+      const annualRent = data.rent * 12;
+      const grossYield = data.gdv ? (annualRent / data.gdv) * 100 : 0;
+      const flipProfit = data.gdv - allIn - (data.debt * data.months);
+      const retainedEquity = data.gdv - allIn;
+      const rentModelProfit = monthlyCashflow * 12;
+      const profit = ['flip', 'brr'].includes(data.strategy) ? flipProfit : rentModelProfit;
+      const roi = data.cash ? (profit / data.cash) * 100 : 0;
+      const margin = data.gdv ? (profit / data.gdv) * 100 : 0;
+      let score = 50 + Math.min(25, margin * 1.4) + Math.min(20, Math.max(0, grossYield - 5) * 2.2) + Math.min(20, Math.max(0, roi) * .7);
+      if (monthlyCashflow < 0 && data.strategy !== 'flip') score -= 25;
+      if (data.strategy === 'flip' && margin < 15) score -= 18;
+      if (data.strategy === 'brr' && retainedEquity < data.cash * .6) score -= 12;
+      if (data.strategy === 'sa' || data.strategy === 'r2r') score += monthlyCashflow > data.purchase / 120 ? 8 : -8;
+      score -= { low: 0, medium: 8, high: 20 }[data.risk];
+      score = Math.max(0, Math.min(100, Math.round(score)));
+      return { allIn, monthlyCashflow, grossYield, profit, roi, margin, score };
+    }
+
+    function render() {
+      const data = readInputs();
+      const result = calculate(data);
+      const tone = result.score >= 75 ? 'Strong deal' : result.score >= 55 ? 'Needs negotiation' : 'Pass or rework';
+      const color = result.score >= 75 ? 'var(--ok)' : result.score >= 55 ? 'var(--warn)' : 'var(--danger)';
+      el('scoreText').textContent = result.score;
+      el('heroScore').textContent = result.score;
+      el('scoreRing').style.background = `conic-gradient(${color} ${result.score * 3.6}deg, var(--panel-2) 0deg)`;
+      el('verdict').textContent = tone;
+      el('summary').textContent = result.score >= 75 ? 'Numbers look attractive. Now verify comparables, lending, legal constraints and execution risk.' : result.score >= 55 ? 'There may be a deal here, but negotiate price, reduce costs or improve income before proceeding.' : 'Current assumptions do not compensate for risk. Rework the offer or move on.';
+      el('profit').textContent = currency.format(result.profit);
+      el('yield').textContent = percent(result.grossYield);
+      el('cashflow').textContent = currency.format(result.monthlyCashflow);
+      el('roi').textContent = percent(result.roi);
+      el('checks').innerHTML = strategyNotes[data.strategy].map((note, index) => `<li><b>Check ${index + 1}:</b> ${note}</li>`).join('') + `<li><b>All-in basis:</b> ${currency.format(result.allIn)} before contingency.</li>`;
+    }
+
+    el('dealForm').addEventListener('submit', event => { event.preventDefault(); render(); });
+    document.querySelectorAll('input, select').forEach(input => input.addEventListener('input', render));
+    el('demoBtn').addEventListener('click', () => {
+      Object.entries({ strategy: 'sa', purchase: 36000, gdv: 0, refurb: 8500, costs: 2500, cash: 14000, rent: 4200, debt: 2200, opex: 900, months: 12, risk: 'medium' }).forEach(([key, value]) => { el(key).value = value; });
+      render();
+    });
+    render();
+  </script>
+</body>
+</html>
